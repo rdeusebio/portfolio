@@ -1471,46 +1471,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center top;
       display: block;
-    }
-
-    .modal-img-frame.contain-mode {
-      background: #ffffff;
-    }
-
-    .modal-img-frame.contain-mode img {
-      object-fit: contain;
-      padding: 6px;
-    }
-
-    .modal-gallery-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: -6px;
-    }
-
-    .gallery-tab {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      padding: 4px 9px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .gallery-tab:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .gallery-tab.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent-bright);
     }
 
     .modal-lead {
@@ -1838,7 +1800,7 @@
         <div class="card-preview">
           <span class="card-num-badge">01</span>
           <span class="card-flagship-badge">CAPSTONE</span>
-          <img src="img/actbayan.jpg" alt="ACTBAYAN field presentation with LGU official in General Mamerto Natividad" style="object-position: center 22%;" loading="lazy">
+          <img src="img/actbayan.jpg" alt="ACTBAYAN Participatory Public Works Monitoring portal screenshot" style="object-position: center top;" loading="lazy">
         </div>
 
         <div class="card-meta-top">
@@ -2907,13 +2869,6 @@
       title: 'ACTBAYAN: Participatory Public Works Monitoring System',
       image: 'img/actbayan.jpg',
       summary: 'Capstone project at NEUST CICT (BSIT Database Systems Technology, Nov 2026) developed for the Municipality of General Mamerto Natividad, Nueva Ecija to replace manual paper logbooks and fragmented social posts with an audited, citizen-LGU monitoring platform for roads, pathways, crossings, drainage, and streetlights.',
-      gallery: [
-        { label: 'LGU Field Eval', src: 'img/actbayan.jpg', alt: 'ACTBAYAN field evaluation with LGU staff in General Mamerto Natividad', pos: 'center 22%' },
-        { label: 'Concern UI', src: 'img/actbayan-ui.jpg', alt: 'ACTBAYAN 4-step File a Concern wizard interface', contain: true },
-        { label: 'GIS Map', src: 'img/actbayan-map.jpg', alt: 'Interactive GIS map of General Mamerto Natividad with pinned concerns' },
-        { label: 'Analytics', src: 'img/actbayan-analytics.jpg', alt: 'ACTBAYAN LGU centralized analytics dashboard' },
-        { label: '3NF ERD (16 Tables)', src: 'img/actbayan-erd.png', alt: 'ACTBAYAN 16-table Third Normal Form Entity Relationship Diagram', contain: true }
-      ],
       bullets: [
         'Resident Portal: TextBee.dev SMS OTP + Gov\'t ID & selfie onboarding, 4-step concern filing (Category → GIS Map Pin → Mandatory Photo/Video Evidence → Review with anonymous posting option), duplicate report consolidation, upvoting, and notifications.',
         'LGU Official Portal: Resident verification queue (Pending/Verified/Rejected), interactive municipal map dispatch, Strict On-Site GPS Check + Real-Time Camera Proof for progress updates, analytics charts, and Excel report export.',
@@ -3016,33 +2971,12 @@
     }
   };
 
-  function selectGalleryItem(projectKey, idx) {
-    const p = PROJECT_DATA[projectKey];
-    if (!p || !p.gallery || !p.gallery[idx]) return;
-    const item = p.gallery[idx];
-    const frame = document.getElementById('modal-img-frame');
-    const img = document.getElementById('modal-main-img');
-    if (frame && img) {
-      img.src = item.src;
-      img.alt = item.alt || p.title;
-      img.style.objectPosition = item.pos || 'center center';
-      frame.classList.toggle('contain-mode', Boolean(item.contain));
-    }
-    document.querySelectorAll('.gallery-tab').forEach((btn, i) => {
-      btn.classList.toggle('active', i === idx);
-    });
-  }
-
   function openProject(key) {
     const p = PROJECT_DATA[key];
     if (!p) return;
     document.getElementById('modal-tag').textContent = p.tag;
-    const activeItem = (p.gallery && p.gallery[0]) || (p.image ? { src: p.image, alt: p.title } : null);
-    const imgHtml = activeItem
-      ? `<div class="modal-img-frame ${activeItem.contain ? 'contain-mode' : ''}" id="modal-img-frame"><img id="modal-main-img" src="${activeItem.src}" alt="${activeItem.alt || p.title}" style="object-position:${activeItem.pos || 'center center'}"></div>`
-      : '';
-    const galleryHtml = p.gallery
-      ? `<div class="modal-gallery-bar">${p.gallery.map((g, i) => `<button type="button" class="gallery-tab ${i === 0 ? 'active' : ''}" onclick="selectGalleryItem('${key}', ${i})">${g.label}</button>`).join('')}</div>`
+    const imgHtml = p.image
+      ? `<div class="modal-img-frame"><img src="${p.image}" alt="${p.title}"></div>`
       : '';
     const summaryHtml = p.summary ? `<p class="modal-lead">${p.summary}</p>` : '';
     const bulletsHtml = p.bullets.map(b => `<li>${b}</li>`).join('');
@@ -3054,7 +2988,6 @@
 
     document.getElementById('modal-content').innerHTML = `
       ${imgHtml}
-      ${galleryHtml}
       <h3 class="modal-title" id="modal-title">${p.title}</h3>
       ${summaryHtml}
       <ul class="modal-bullets">${bulletsHtml}</ul>
