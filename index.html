@@ -341,17 +341,22 @@
     /* ── HERO BLUEPRINT CANVAS ── */
     .hero-canvas-wrap {
       position: relative;
-      height: 300px;
+      height: 332px;
       background: var(--bg-panel);
       overflow: hidden;
-      cursor: crosshair;
+      cursor: grab;
       user-select: none;
+    }
+
+    .hero-canvas-wrap.dragging {
+      cursor: grabbing;
     }
 
     #blueprint-canvas {
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: none;
     }
 
     .canvas-hud {
@@ -368,7 +373,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
     }
 
     .hud-chip {
@@ -406,7 +418,7 @@
     }
 
     @media (max-width: 640px) {
-      .hero-canvas-wrap { height: 220px; }
+      .hero-canvas-wrap { height: 248px; }
     }
 
     /* ── PROFILE IDENTITY STRIP ── */
@@ -1711,19 +1723,22 @@
     <a href="#contact">05 / Contact</a>
   </nav>
 
-  <!-- ── HERO BLUEPRINT CANVAS ── -->
-  <section class="band hero-canvas-wrap" aria-label="Interactive system architecture blueprint">
+  <!-- ── HERO 3D ISOMETRIC SCULPTURE ── -->
+  <section class="band hero-canvas-wrap" id="hero-canvas-wrap" aria-label="Interactive 3D isometric EFD monogram sculpture">
     <canvas id="blueprint-canvas"></canvas>
     <div class="canvas-hud">
       <div class="hud-row">
-        <button type="button" class="hud-chip" id="canvas-mode-btn" title="Switch architectural blueprint diagram">
-          <span class="hud-chip-dot"></span>
-          <span id="canvas-mode-label">SYS.TOPOLOGY // 3NF + RBAC</span>
-        </button>
-        <span class="hud-note">CLICK CANVAS TO PULSE</span>
+        <div class="hud-group">
+          <button type="button" class="hud-chip" id="canvas-mode-btn" title="Switch 3D wireframe style">
+            <span class="hud-chip-dot"></span>
+            <span id="canvas-mode-label">ISO.SCULPTURE // EFD</span>
+          </button>
+          <button type="button" class="hud-chip" id="canvas-reset-btn" title="Reset isometric angle">RESET</button>
+        </div>
+        <span class="hud-note">DRAG TO ROTATE · CLICK TO PULSE</span>
       </div>
       <div class="hud-row">
-        <span class="hud-note" id="canvas-coords">X:000 Y:000</span>
+        <span class="hud-note" id="canvas-coords">YAW -29° · PITCH 26°</span>
         <span class="hud-note">Fig. 00</span>
       </div>
     </div>
@@ -2448,19 +2463,21 @@
 
   // ── ACTIVE NAV HIGHLIGHT ──
   const navLinks = document.querySelectorAll('.nav-links a[data-nav]');
-  const sections = ['projects', 'skills', 'timeline', 'about', 'contact'];
-  const navObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        navLinks.forEach(l => l.classList.toggle('active', l.dataset.nav === id));
-      }
-    });
-  }, { rootMargin: '-35% 0px -55% 0px' });
-  sections.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) navObserver.observe(el);
-  });
+  const navSectionIds = ['projects', 'skills', 'timeline', 'about', 'contact'];
+  function updateActiveNav() {
+    const marker = window.scrollY + Math.min(240, window.innerHeight * 0.32);
+    let current = '';
+    for (const id of navSectionIds) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= marker) current = id;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+      current = 'contact';
+    }
+    navLinks.forEach(l => l.classList.toggle('active', l.dataset.nav === current));
+  }
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+  updateActiveNav();
 
   // ── LIVE PHILIPPINE CLOCK ──
   function updateClock() {
@@ -2486,61 +2503,74 @@
   updateClock();
   setInterval(updateClock, 15000);
 
-  // ── INTERACTIVE BLUEPRINT CANVAS ──
-  (function initBlueprintCanvas() {
+  // ── INTERACTIVE 3D ISOMETRIC EFD SCULPTURE ──
+  (function initIsometricSculpture() {
+    const wrap = document.getElementById('hero-canvas-wrap');
     const canvas = document.getElementById('blueprint-canvas');
     const ctx = canvas.getContext('2d');
     const coordsEl = document.getElementById('canvas-coords');
     const modeBtn = document.getElementById('canvas-mode-btn');
+    const resetBtn = document.getElementById('canvas-reset-btn');
     const modeLabel = document.getElementById('canvas-mode-label');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const modes = [
-      {
-        label: 'SYS.TOPOLOGY // 3NF + RBAC',
-        nodes: [
-          { x: 0.18, y: 0.50, tag: 'RESIDENT' },
-          { x: 0.38, y: 0.30, tag: 'FLASK API' },
-          { x: 0.38, y: 0.70, tag: 'IONIC / ANGULAR' },
-          { x: 0.60, y: 0.50, tag: '3NF MYSQL CORE' },
-          { x: 0.80, y: 0.32, tag: 'SHA-256 AUDIT' },
-          { x: 0.80, y: 0.68, tag: 'GIS TELEMETRY' }
-        ],
-        edges: [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[1,4],[2,5]]
-      },
-      {
-        label: 'DB.SCHEMA // RELATIONAL ENTITIES',
-        nodes: [
-          { x: 0.20, y: 0.32, tag: 'USERS [PK]' },
-          { x: 0.20, y: 0.68, tag: 'ROLES [RBAC]' },
-          { x: 0.48, y: 0.50, tag: 'REPORTS [FK]' },
-          { x: 0.74, y: 0.28, tag: 'EVIDENCE_HASH' },
-          { x: 0.74, y: 0.72, tag: 'GEO_COORDS' },
-          { x: 0.88, y: 0.50, tag: 'ANALYTICS' }
-        ],
-        edges: [[0,1],[0,2],[1,2],[2,3],[2,4],[3,5],[4,5]]
-      },
-      {
-        label: 'EFD // ARCHITECTURAL MATRIX',
-        nodes: [
-          { x: 0.22, y: 0.30, tag: 'E // DATA' },
-          { x: 0.22, y: 0.70, tag: 'F // FLOW' },
-          { x: 0.50, y: 0.30, tag: 'D // DESIGN' },
-          { x: 0.50, y: 0.70, tag: 'QA // 25010' },
-          { x: 0.76, y: 0.30, tag: 'SEC // RA10173' },
-          { x: 0.76, y: 0.70, tag: 'NEUST // 2027' }
-        ],
-        edges: [[0,1],[0,2],[1,3],[2,3],[2,4],[3,5],[4,5]]
-      }
+    // Voxel map for "E F D" on a 5-row grid (centered around 0,0)
+    const RAW_VOXELS = [
+      // E (x: -6..-4)
+      [-6, 2, 0], [-5, 2, 0], [-4, 2, 0],
+      [-6, 1, 0],
+      [-6, 0, 0], [-5, 0, 0],
+      [-6,-1, 0],
+      [-6,-2, 0], [-5,-2, 0], [-4,-2, 0],
+      // F (x: -2..0)
+      [-2, 2, 1], [-1, 2, 1], [ 0, 2, 1],
+      [-2, 1, 1],
+      [-2, 0, 1], [-1, 0, 1],
+      [-2,-1, 1],
+      [-2,-2, 1],
+      // D (x: 2..5)
+      [ 2, 2, 2], [ 3, 2, 2], [ 4, 2, 2],
+      [ 2, 1, 2],             [ 5, 1, 2],
+      [ 2, 0, 2],             [ 5, 0, 2],
+      [ 2,-1, 2],             [ 5,-1, 2],
+      [ 2,-2, 2], [ 3,-2, 2], [ 4,-2, 2]
     ];
 
+    const voxels = RAW_VOXELS.map(([gx, gy, letterIdx], idx) => ({
+      id: idx,
+      gx: gx + 0.5,
+      gy,
+      letterIdx,
+      hover: 0,
+      wave: 0
+    }));
+
+    const MODES = [
+      { key: 'solid', label: 'ISO.SCULPTURE // EFD' },
+      { key: 'stagger', label: 'ISO.STAGGERED // 3D' },
+      { key: 'xray', label: 'ISO.XRAY // BLUEPRINT' }
+    ];
     let modeIdx = 0;
+
+    const DEFAULT_YAW = -0.50;
+    const DEFAULT_PITCH = 0.45;
+    let rotY = DEFAULT_YAW;
+    let rotX = DEFAULT_PITCH;
+    let targetRotY = DEFAULT_YAW;
+    let targetRotX = DEFAULT_PITCH;
+    let velY = 0;
+    let velX = 0;
+
     let width = 0, height = 0, dpr = 1;
     let pointer = { x: -999, y: -999, active: false };
-    let pulses = [];
+    let drag = { active: false, moved: false, startX: 0, startY: 0, lastX: 0, lastY: 0 };
+    let hoveredId = -1;
+    let hitPolys = [];
+    let waves = [];
     let tick = 0;
 
     function resize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const rect = wrap.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = rect.width;
       height = rect.height;
@@ -2549,184 +2579,337 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function spawnPulse(originX, originY) {
-      const mode = modes[modeIdx];
-      mode.edges.forEach((edge, i) => {
-        pulses.push({
-          edgeIdx: i,
-          t: Math.random() * 0.15,
-          speed: 0.011 + Math.random() * 0.009
-        });
-      });
-      if (originX !== undefined) {
-        pulses.push({ ripple: true, x: originX, y: originY, r: 4, alpha: 0.65 });
+    function rotatePoint(x, y, z, rx, ry) {
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y2 = y * cx - z1 * sx;
+      const z2 = y * sx + z1 * cx;
+      return [x1, y2, z2];
+    }
+
+    function pointInPoly(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i][0], yi = pts[i][1];
+        const xj = pts[j][0], yj = pts[j][1];
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-6) + xi);
+        if (intersect) inside = !inside;
       }
+      return inside;
+    }
+
+    function triggerWave(originX, originY, originZ) {
+      waves.push({
+        ox: originX,
+        oy: originY,
+        oz: originZ,
+        born: performance.now()
+      });
     }
 
     modeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      modeIdx = (modeIdx + 1) % modes.length;
-      modeLabel.textContent = modes[modeIdx].label;
-      spawnPulse(width * 0.5, height * 0.5);
+      modeIdx = (modeIdx + 1) % MODES.length;
+      modeLabel.textContent = MODES[modeIdx].label;
+      triggerWave(0, 0, 0);
     });
 
-    canvas.parentElement.addEventListener('mousemove', (e) => {
+    resetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      targetRotY = DEFAULT_YAW;
+      targetRotX = DEFAULT_PITCH;
+      velY = 0;
+      velX = 0;
+      triggerWave(0, 0, 0);
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      drag.active = true;
+      drag.moved = false;
+      drag.startX = e.clientX;
+      drag.startY = e.clientY;
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
+      velY = 0;
+      velX = 0;
+      wrap.classList.add('dragging');
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
       const rect = canvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       pointer.active = true;
-      coordsEl.textContent = `X:${String(Math.round(pointer.x)).padStart(3,'0')} Y:${String(Math.round(pointer.y)).padStart(3,'0')}`;
+
+      if (drag.active) {
+        const dx = e.clientX - drag.lastX;
+        const dy = e.clientY - drag.lastY;
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4) {
+          drag.moved = true;
+        }
+        targetRotY += dx * 0.009;
+        targetRotX = Math.max(-1.05, Math.min(1.05, targetRotX + dy * 0.009));
+        velY = dx * 0.003;
+        velX = dy * 0.003;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+      }
     });
 
-    canvas.parentElement.addEventListener('mouseleave', () => {
+    function endDrag(e) {
+      if (!drag.active) return;
+      drag.active = false;
+      wrap.classList.remove('dragging');
+      if (!drag.moved) {
+        const v = voxels.find(item => item.id === hoveredId);
+        if (v) {
+          triggerWave(v.gx, v.gy, 0);
+        } else {
+          triggerWave((pointer.x - width * 0.5) / 28, (height * 0.5 - pointer.y) / 28, 0);
+        }
+      }
+      if (canvas.hasPointerCapture && e.pointerId !== undefined && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('mouseleave', () => {
       pointer.active = false;
+      hoveredId = -1;
     });
 
-    canvas.parentElement.addEventListener('click', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      spawnPulse(e.clientX - rect.left, e.clientY - rect.top);
+    canvas.addEventListener('dblclick', () => {
+      targetRotY = DEFAULT_YAW;
+      targetRotX = DEFAULT_PITCH;
+      velY = 0;
+      velX = 0;
+      triggerWave(0, 0, 0);
     });
+
+    // Cube local vertices & CCW faces in (X right, Y up, Z toward viewer)
+    const FACES = [
+      { id: 'top',    idx: [3, 2, 6, 7] }, // +Y
+      { id: 'bottom', idx: [4, 5, 1, 0] }, // -Y
+      { id: 'front',  idx: [0, 1, 2, 3] }, // +Z
+      { id: 'back',   idx: [5, 4, 7, 6] }, // -Z
+      { id: 'right',  idx: [1, 5, 6, 2] }, // +X
+      { id: 'left',   idx: [4, 0, 3, 7] }  // -X
+    ];
+
+    function lerp2(a, b, t) {
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+
+    function drawTopHatch(pts, strokeStyle) {
+      // pts: [p0, p1, p2, p3] quad corners; draw coherent diagonal lines
+      const [p0, p1, p2, p3] = pts;
+      const evalUV = (u, v) => {
+        const top = lerp2(p0, p1, u);
+        const bot = lerp2(p3, p2, u);
+        return lerp2(top, bot, v);
+      };
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      for (const c of [0.35, 0.70, 1.05, 1.40, 1.75]) {
+        const a = c <= 1 ? evalUV(c, 0) : evalUV(1, c - 1);
+        const b = c <= 1 ? evalUV(0, c) : evalUV(c - 1, 1);
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+      }
+      ctx.stroke();
+    }
 
     function draw() {
-      tick += 0.015;
+      const now = performance.now();
+      tick += 0.016;
+
+      if (!drag.active) {
+        targetRotY += velY;
+        targetRotX = Math.max(-1.05, Math.min(1.05, targetRotX + velX));
+        velY *= 0.92;
+        velX *= 0.92;
+      }
+
+      rotY += (targetRotY - rotY) * 0.14;
+      rotX += (targetRotX - rotX) * 0.14;
+
+      const idleYaw = (!reducedMotion && !drag.active) ? Math.sin(tick * 0.7) * 0.035 : 0;
+      const idlePitch = (!reducedMotion && !drag.active) ? Math.cos(tick * 0.55) * 0.02 : 0;
+      const curYaw = rotY + idleYaw;
+      const curPitch = rotX + idlePitch;
+
+      const yawDeg = Math.round((curYaw * 180) / Math.PI);
+      const pitchDeg = Math.round((curPitch * 180) / Math.PI);
+      coordsEl.textContent = `YAW ${yawDeg}° · PITCH ${pitchDeg}°`;
+
       const isLight = root.getAttribute('data-theme') === 'light';
-      const gridColor = isLight ? 'rgba(9,9,11,0.05)' : 'rgba(255,255,255,0.045)';
-      const edgeColor = isLight ? 'rgba(9,9,11,0.16)' : 'rgba(255,255,255,0.13)';
-      const nodeFill = isLight ? '#ffffff' : '#111116';
-      const nodeText = isLight ? '#27272a' : '#d4d4d8';
-      const accent = isLight ? '#7e22ce' : '#a855f7';
+      const mode = MODES[modeIdx].key;
+      const guideColor = isLight ? 'rgba(9,9,11,0.08)' : 'rgba(255,255,255,0.06)';
+      const faceBase = isLight ? '#f4f4f6' : '#0e0e13';
+      const faceShade = isLight ? '#e8e8ee' : '#0a0a0e';
+      const faceTop = isLight ? '#ffffff' : '#121218';
+      const edgeBase = isLight ? 'rgba(9,9,11,0.24)' : 'rgba(255,255,255,0.20)';
+      const hatchBase = isLight ? 'rgba(9,9,11,0.16)' : 'rgba(255,255,255,0.14)';
+      const accentEdge = isLight ? '#7e22ce' : '#a855f7';
+      const accentFill = isLight ? 'rgba(126,34,206,0.14)' : 'rgba(168,85,247,0.16)';
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle architectural grid
-      const step = 36;
-      ctx.strokeStyle = gridColor;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = (width % step) / 2; x < width; x += step) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-      }
-      for (let y = (height % step) / 2; y < height; y += step) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-      }
-      ctx.stroke();
+      const cx = width * 0.5;
+      const cy = height * 0.52;
+      const unit = Math.min(width / 19.5, height / 8.8);
 
-      const mode = modes[modeIdx];
-      const pts = mode.nodes.map((n, i) => {
-        const bx = n.x * width;
-        const by = n.y * height + Math.sin(tick + i * 1.1) * 3;
-        let dx = 0, dy = 0;
-        if (pointer.active) {
-          const dist = Math.hypot(pointer.x - bx, pointer.y - by);
-          if (dist < 140) {
-            const pull = (1 - dist / 140) * 6;
-            dx = ((pointer.x - bx) / (dist || 1)) * pull;
-            dy = ((pointer.y - by) / (dist || 1)) * pull;
+      // Subtle isometric drafting guidelines radiating from sculpture origin
+      ctx.save();
+      ctx.strokeStyle = guideColor;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 5]);
+      const axes = [[12,0,0], [-12,0,0], [0,7,0], [0,-7,0], [0,0,9], [0,0,-9]];
+      axes.forEach(([ax, ay, az]) => {
+        const [rx, ry] = rotatePoint(ax, ay, az, curPitch, curYaw);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + rx * unit, cy - ry * unit);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Prune finished waves and evaluate per-voxel wave + hover
+      waves = waves.filter(w => now - w.born < 1300);
+
+      const renderList = voxels.map(v => {
+        let waveAmp = 0;
+        const baseZ = mode === 'stagger' ? (1 - v.letterIdx) * 1.1 : 0;
+        waves.forEach(w => {
+          const dist = Math.hypot(v.gx - w.ox, v.gy - w.oy, baseZ - w.oz);
+          const age = (now - w.born) / 1000;
+          const front = age * 11 - dist;
+          if (front > 0 && front < 3.6) {
+            waveAmp += Math.sin((front / 3.6) * Math.PI) * Math.exp(-age * 1.4);
+          }
+        });
+
+        const isHovered = v.id === hoveredId;
+        v.hover += ((isHovered ? 1 : 0) - v.hover) * 0.22;
+        v.wave = waveAmp;
+
+        const zLift = baseZ + v.hover * 0.38 + waveAmp * 0.65;
+        const [, , centerZ] = rotatePoint(v.gx, v.gy, zLift, curPitch, curYaw);
+
+        return { v, zLift, centerZ };
+      });
+
+      // Painter's sort back-to-front
+      renderList.sort((a, b) => a.centerZ - b.centerZ);
+
+      // Update hit-testing polygons front-to-back after projecting
+      const nextHitPolys = [];
+      const h = 0.455;
+      const hz = 0.62;
+
+      renderList.forEach(({ v, zLift }) => {
+        const x = v.gx;
+        const y = v.gy;
+        const z = zLift;
+        const localVerts = [
+          [x - h, y - h, z + hz],
+          [x + h, y - h, z + hz],
+          [x + h, y + h, z + hz],
+          [x - h, y + h, z + hz],
+          [x - h, y - h, z - hz],
+          [x + h, y - h, z - hz],
+          [x + h, y + h, z - hz],
+          [x - h, y + h, z - hz]
+        ];
+
+        const proj = localVerts.map(([vx, vy, vz]) => {
+          const [rx, ry, rz] = rotatePoint(vx, vy, vz, curPitch, curYaw);
+          return [cx + rx * unit, cy - ry * unit, rx, ry, rz];
+        });
+
+        const glow = Math.min(1, v.hover + v.wave * 0.9);
+        const polysForVoxel = [];
+
+        FACES.forEach(face => {
+          const [i0, i1, i2, i3] = face.idx;
+          const p0 = proj[i0], p1 = proj[i1], p2 = proj[i2], p3 = proj[i3];
+          // Outward normal z-component in rotated space
+          const ax = p1[2] - p0[2], ay = p1[3] - p0[3];
+          const bx = p2[2] - p0[2], by = p2[3] - p0[3];
+          const nz = ax * by - ay * bx;
+          const isBack = nz <= 0;
+
+          if (mode !== 'xray' && isBack) return;
+
+          const quad = [
+            [p0[0], p0[1]],
+            [p1[0], p1[1]],
+            [p2[0], p2[1]],
+            [p3[0], p3[1]]
+          ];
+          if (!isBack) polysForVoxel.push(quad);
+
+          ctx.beginPath();
+          ctx.moveTo(quad[0][0], quad[0][1]);
+          ctx.lineTo(quad[1][0], quad[1][1]);
+          ctx.lineTo(quad[2][0], quad[2][1]);
+          ctx.lineTo(quad[3][0], quad[3][1]);
+          ctx.closePath();
+
+          if (mode === 'xray') {
+            ctx.fillStyle = glow > 0.15 ? accentFill : (isLight ? 'rgba(9,9,11,0.03)' : 'rgba(255,255,255,0.025)');
+            ctx.fill();
+            ctx.strokeStyle = glow > 0.15 ? accentEdge : (isBack ? (isLight ? 'rgba(9,9,11,0.1)' : 'rgba(255,255,255,0.08)') : edgeBase);
+            ctx.lineWidth = glow > 0.15 ? 1.35 : 0.9;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = glow > 0.25
+              ? (face.id === 'top' ? accentFill : faceBase)
+              : (face.id === 'top' ? faceTop : (face.id === 'left' || face.id === 'bottom' ? faceShade : faceBase));
+            ctx.fill();
+            if (glow > 0.25 && face.id !== 'top') {
+              ctx.fillStyle = accentFill;
+              ctx.fill();
+            }
+            ctx.strokeStyle = glow > 0.2 ? accentEdge : edgeBase;
+            ctx.lineWidth = glow > 0.2 ? 1.35 : 0.95;
+            ctx.stroke();
+
+            if (face.id === 'top') {
+              drawTopHatch(quad, glow > 0.2 ? accentEdge : hatchBase);
+            }
+          }
+        });
+
+        if (polysForVoxel.length) {
+          nextHitPolys.push({ id: v.id, polys: polysForVoxel });
+        }
+      });
+
+      hitPolys = nextHitPolys;
+
+      // Hit-test front-to-back against pointer
+      if (pointer.active && !drag.active) {
+        let hit = -1;
+        for (let i = hitPolys.length - 1; i >= 0; i--) {
+          const item = hitPolys[i];
+          if (item.polys.some(poly => pointInPoly(pointer.x, pointer.y, poly))) {
+            hit = item.id;
+            break;
           }
         }
-        return { x: bx + dx, y: by + dy, tag: n.tag };
-      });
-
-      // Orthogonal dashed edges
-      ctx.strokeStyle = edgeColor;
-      ctx.lineWidth = 1.15;
-      mode.edges.forEach(([a, b]) => {
-        const p1 = pts[a], p2 = pts[b];
-        const midX = (p1.x + p2.x) / 2;
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(midX, p1.y);
-        ctx.lineTo(midX, p2.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-      });
-
-      // Periodic ambient pulse
-      if (Math.random() < 0.03 && pulses.length < 18) {
-        pulses.push({
-          edgeIdx: Math.floor(Math.random() * mode.edges.length),
-          t: 0,
-          speed: 0.012
-        });
+        hoveredId = hit;
+        wrap.style.cursor = hoveredId !== -1 ? 'pointer' : 'grab';
+      } else if (!drag.active) {
+        wrap.style.cursor = 'grab';
       }
-
-      // Draw pulses & ripples
-      for (let i = pulses.length - 1; i >= 0; i--) {
-        const p = pulses[i];
-        if (p.ripple) {
-          p.r += 3.2;
-          p.alpha *= 0.94;
-          ctx.strokeStyle = accent;
-          ctx.globalAlpha = p.alpha;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-          if (p.alpha < 0.02) pulses.splice(i, 1);
-          continue;
-        }
-        const edge = mode.edges[p.edgeIdx];
-        if (!edge) { pulses.splice(i, 1); continue; }
-        const p1 = pts[edge[0]], p2 = pts[edge[1]];
-        const midX = (p1.x + p2.x) / 2;
-        let px, py;
-        if (p.t < 0.33) {
-          const u = p.t / 0.33;
-          px = p1.x + (midX - p1.x) * u;
-          py = p1.y;
-        } else if (p.t < 0.66) {
-          const u = (p.t - 0.33) / 0.33;
-          px = midX;
-          py = p1.y + (p2.y - p1.y) * u;
-        } else {
-          const u = (p.t - 0.66) / 0.34;
-          px = midX + (p2.x - midX) * u;
-          py = p2.y;
-        }
-        ctx.fillStyle = accent;
-        ctx.beginPath();
-        ctx.arc(px, py, 3, 0, Math.PI * 2);
-        ctx.fill();
-        p.t += p.speed;
-        if (p.t >= 1) pulses.splice(i, 1);
-      }
-
-      // Draw crisp node blocks
-      ctx.font = '500 10px "JetBrains Mono", monospace';
-      ctx.textBaseline = 'middle';
-      pts.forEach((pt) => {
-        const padX = 10;
-        const w = ctx.measureText(pt.tag).width + padX * 2;
-        const h = 24;
-        const hovered = pointer.active && Math.hypot(pointer.x - pt.x, pointer.y - pt.y) < 55;
-
-        ctx.fillStyle = nodeFill;
-        ctx.strokeStyle = hovered ? accent : edgeColor;
-        ctx.lineWidth = hovered ? 1.4 : 1;
-        const rx = pt.x - w / 2, ry = pt.y - h / 2, rad = 4;
-        ctx.beginPath();
-        if (typeof ctx.roundRect === 'function') {
-          ctx.roundRect(rx, ry, w, h, rad);
-        } else {
-          ctx.moveTo(rx + rad, ry);
-          ctx.lineTo(rx + w - rad, ry);
-          ctx.quadraticCurveTo(rx + w, ry, rx + w, ry + rad);
-          ctx.lineTo(rx + w, ry + h - rad);
-          ctx.quadraticCurveTo(rx + w, ry + h, rx + w - rad, ry + h);
-          ctx.lineTo(rx + rad, ry + h);
-          ctx.quadraticCurveTo(rx, ry + h, rx, ry + h - rad);
-          ctx.lineTo(rx, ry + rad);
-          ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
-        }
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = hovered ? accent : nodeText;
-        ctx.textAlign = 'center';
-        ctx.fillText(pt.tag, pt.x, pt.y + 0.5);
-      });
 
       requestAnimationFrame(draw);
     }
