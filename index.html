@@ -1426,7 +1426,7 @@
 
     .modal-panel {
       width: 100%;
-      max-width: 640px;
+      max-width: 700px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--bg-panel);
@@ -1472,6 +1472,106 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .modal-img-frame.contain-mode {
+      background: #ffffff;
+    }
+
+    .modal-img-frame.contain-mode img {
+      object-fit: contain;
+      padding: 6px;
+    }
+
+    .modal-gallery-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: -6px;
+    }
+
+    .gallery-tab {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .gallery-tab:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .gallery-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-bright);
+    }
+
+    .modal-lead {
+      font-size: 13.5px;
+      color: var(--text-dim);
+      line-height: 1.65;
+    }
+
+    .modal-subhead {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .eval-cell {
+      padding: 9px 11px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .eval-cell:nth-child(3n) {
+      border-right: none;
+    }
+
+    .eval-cell:nth-last-child(-n+3) {
+      border-bottom: none;
+    }
+
+    .eval-k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .eval-v {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 560px) {
+      .eval-grid { grid-template-columns: 1fr 1fr; }
+      .eval-cell:nth-child(3n) { border-right: 1px solid var(--border); }
+      .eval-cell:nth-child(2n) { border-right: none; }
+      .eval-cell:nth-last-child(-n+3) { border-bottom: 1px solid var(--border); }
+      .eval-cell:nth-last-child(-n+2) { border-bottom: none; }
     }
 
     .modal-title {
@@ -1738,57 +1838,25 @@
         <div class="card-preview">
           <span class="card-num-badge">01</span>
           <span class="card-flagship-badge">CAPSTONE</span>
-          <svg class="schematic-svg" viewBox="0 0 480 270" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect width="480" height="270" fill="#0b0b10"/>
-            <path d="M0 45H480M0 90H480M0 135H480M0 180H480M0 225H480" stroke="rgba(255,255,255,0.04)"/>
-            <path d="M60 0V270M120 0V270M180 0V270M240 0V270M300 0V270M360 0V270M420 0V270" stroke="rgba(255,255,255,0.04)"/>
-            <!-- Top system bar -->
-            <rect x="28" y="34" width="424" height="32" rx="5" fill="#13131b" stroke="rgba(255,255,255,0.12)"/>
-            <circle cx="44" cy="50" r="4" fill="#a855f7"/>
-            <text x="56" y="54" fill="#e4e4e7" font-family="JetBrains Mono, monospace" font-size="11">ACTBAYAN // LGU PUBLIC WORKS MONITOR</text>
-            <text x="438" y="54" text-anchor="end" fill="#a855f7" font-family="JetBrains Mono, monospace" font-size="10">RBAC · GIS</text>
-            <!-- Left Map / Geolocation Card -->
-            <rect x="28" y="78" width="210" height="154" rx="6" fill="#111118" stroke="rgba(255,255,255,0.1)"/>
-            <path d="M44 125 L95 104 L145 138 L195 112 L222 148" stroke="rgba(168,85,247,0.45)" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <circle cx="95" cy="104" r="6" fill="rgba(168,85,247,0.28)" stroke="#c084fc"/>
-            <circle cx="145" cy="138" r="7" fill="rgba(34,197,94,0.24)" stroke="#22c55e"/>
-            <circle cx="195" cy="112" r="5" fill="rgba(168,85,247,0.28)" stroke="#c084fc"/>
-            <text x="42" y="198" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="9.5">GEN. MAMERTO NATIVIDAD</text>
-            <text x="42" y="214" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="9">3NF SCHEMA + GEOTAG</text>
-            <!-- Right RBAC & ISO Metrics -->
-            <rect x="250" y="78" width="202" height="72" rx="6" fill="#111118" stroke="rgba(255,255,255,0.1)"/>
-            <text x="264" y="98" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="9.5">ACCESS TIERS</text>
-            <rect x="264" y="109" width="54" height="24" rx="4" fill="#1a1a24" stroke="rgba(255,255,255,0.12)"/>
-            <text x="291" y="124" text-anchor="middle" fill="#e4e4e7" font-family="JetBrains Mono, monospace" font-size="9">RESIDENT</text>
-            <rect x="324" y="109" width="56" height="24" rx="4" fill="#1a1a24" stroke="rgba(168,85,247,0.4)"/>
-            <text x="352" y="124" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono, monospace" font-size="9">LGU OFF.</text>
-            <rect x="386" y="109" width="52" height="24" rx="4" fill="#1a1a24" stroke="rgba(255,255,255,0.12)"/>
-            <text x="412" y="124" text-anchor="middle" fill="#e4e4e7" font-family="JetBrains Mono, monospace" font-size="9">ADMIN</text>
-
-            <rect x="250" y="160" width="202" height="72" rx="6" fill="#111118" stroke="rgba(255,255,255,0.1)"/>
-            <text x="264" y="180" fill="#71717a" font-family="JetBrains Mono, monospace" font-size="9.5">ISO/IEC 25010 EVAL (N=33)</text>
-            <text x="264" y="206" fill="#f4f4f5" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="22">3.31</text>
-            <text x="314" y="205" fill="#22c55e" font-family="JetBrains Mono, monospace" font-size="10">VERY GOOD</text>
-            <text x="264" y="221" fill="#a1a1aa" font-family="JetBrains Mono, monospace" font-size="9">SEC 3.52 · USABILITY 3.49</text>
-          </svg>
+          <img src="img/actbayan.jpg" alt="ACTBAYAN field presentation with LGU official in General Mamerto Natividad" style="object-position: center 22%;" loading="lazy">
         </div>
 
         <div class="card-meta-top">
-          <span class="card-type">Civic Web &amp; Mobile System</span>
-          <span class="card-year">2025–2026</span>
+          <span class="card-type">Civic Capstone · Web &amp; GIS</span>
+          <span class="card-year">2026</span>
         </div>
         <h3 class="card-title">ACTBAYAN: Participatory Public Works Monitoring</h3>
         <p class="card-summary">
-          Centralized Flask &amp; MySQL monitoring platform for the Municipality of General Mamerto Natividad with 3-tier RBAC, GIS mapping, and ISO/IEC 25010 evaluation (3.31 Very Good).
+          Participatory Flask &amp; MySQL/PostgreSQL monitoring platform for General Mamerto Natividad featuring a 16-table 3NF schema, 3-tier RBAC, GIS mapping, and ISO/IEC 25010 evaluation (3.31 Very Good).
         </p>
         <div class="card-tags">
           <span class="tag-pill">Python (Flask)</span>
-          <span class="tag-pill">MySQL</span>
+          <span class="tag-pill">MySQL / PostgreSQL</span>
           <span class="tag-pill">GIS</span>
-          <span class="tag-pill">HTML/CSS/JS</span>
+          <span class="tag-pill">RBAC</span>
         </div>
         <div class="card-footer-row">
-          <span>Capstone · 33 Evaluators</span>
+          <span>NEUST CICT · N=33 Evaluators</span>
           <span>Inspect Case Study →</span>
         </div>
       </article>
@@ -2835,21 +2903,38 @@
   // ── PROJECT CASE STUDY DATA ──
   const PROJECT_DATA = {
     actbayan: {
-      tag: '01 / CAPSTONE SYSTEM · 2025–2026',
+      tag: '01 / CAPSTONE & RESEARCH PROJECT · NOV 2026',
       title: 'ACTBAYAN: Participatory Public Works Monitoring System',
-      image: null,
+      image: 'img/actbayan.jpg',
+      summary: 'Capstone project at NEUST CICT (BSIT Database Systems Technology, Nov 2026) developed for the Municipality of General Mamerto Natividad, Nueva Ecija to replace manual paper logbooks and fragmented social posts with an audited, citizen-LGU monitoring platform for roads, pathways, crossings, drainage, and streetlights.',
+      gallery: [
+        { label: 'LGU Field Eval', src: 'img/actbayan.jpg', alt: 'ACTBAYAN field evaluation with LGU staff in General Mamerto Natividad', pos: 'center 22%' },
+        { label: 'Concern UI', src: 'img/actbayan-ui.jpg', alt: 'ACTBAYAN 4-step File a Concern wizard interface', contain: true },
+        { label: 'GIS Map', src: 'img/actbayan-map.jpg', alt: 'Interactive GIS map of General Mamerto Natividad with pinned concerns' },
+        { label: 'Analytics', src: 'img/actbayan-analytics.jpg', alt: 'ACTBAYAN LGU centralized analytics dashboard' },
+        { label: '3NF ERD (16 Tables)', src: 'img/actbayan-erd.png', alt: 'ACTBAYAN 16-table Third Normal Form Entity Relationship Diagram', contain: true }
+      ],
       bullets: [
-        'Engineered a centralized web and mobile monitoring application for the Municipality of General Mamerto Natividad, Nueva Ecija.',
-        'Designed the normalized relational MySQL schema supporting three role-based access levels: Resident, LGU Official, and Admin.',
-        'Built role-specific analytics dashboards, GIS geolocation mapping, multi-step user registration, and automated report consolidation.',
-        'Evaluated under ISO/IEC 25010 by 10 IT consultants, 20 residents, and 3 LGU officers — earning an overall 3.31 (Very Good), led by Security (3.52) and Usability (3.49).'
+        'Resident Portal: TextBee.dev SMS OTP + Gov\'t ID & selfie onboarding, 4-step concern filing (Category → GIS Map Pin → Mandatory Photo/Video Evidence → Review with anonymous posting option), duplicate report consolidation, upvoting, and notifications.',
+        'LGU Official Portal: Resident verification queue (Pending/Verified/Rejected), interactive municipal map dispatch, Strict On-Site GPS Check + Real-Time Camera Proof for progress updates, analytics charts, and Excel report export.',
+        'Admin & Security: 16-table Third Normal Form (3NF) schema built under the Database Life Cycle (DBLC) & Waterfall SDLC, tracking login_attempts, role/lock/ban controls, and full activity audit trails.',
+        'Deployment Stack: Engineered with Python (Flask), MySQL, HTML/CSS/JS; production deployment plan utilizes Gunicorn, Nginx, Ubuntu 24.04 LTS (Hostinger VPS + Let\'s Encrypt SSL), and Supabase PostgreSQL & Object Storage.'
+      ],
+      evalTitle: 'ISO/IEC 25010 Quality Assessment (N = 33: 10 IT Experts · 20 Residents · 3 LGU)',
+      evalMetrics: [
+        { k: 'IT Experts Mean', v: '3.31 (Very Good)' },
+        { k: 'End-Users Combined', v: '3.31 (Res 3.28 · LGU 3.51)' },
+        { k: 'Security (Experts)', v: '3.52 (Very Secured)' },
+        { k: 'Functional Suit.', v: '3.50 Exp · 3.38 Users' },
+        { k: 'Usability', v: '3.42 Exp · 3.49 Users' },
+        { k: 'Compat. / Perf.', v: '3.25–3.35 · 3.03–3.10' }
       ],
       specs: [
-        { k: 'Stack', v: 'Flask · MySQL · JS' },
-        { k: 'Quality Score', v: '3.31 / 4.0 (ISO 25010)' },
-        { k: 'Role', v: 'Lead Systems & DB' }
+        { k: 'Team & Adviser', v: 'Eusebio, Magbuhos, Pineda, Santiago' },
+        { k: 'Database', v: '16 Tables · 3NF (DBLC)' },
+        { k: 'Approved', v: 'Nov 2026 · NEUST CICT' }
       ],
-      tags: ['Python (Flask)', 'MySQL', '3NF Schema', 'RBAC', 'GIS Mapping', 'HTML/CSS/JS']
+      tags: ['Python (Flask)', 'MySQL', 'Supabase PostgreSQL', 'GIS Mapping', '3-Tier RBAC', 'TextBee.dev OTP', 'Gunicorn / Nginx', 'ISO/IEC 25010']
     },
     fides: {
       tag: '02 / CLIENT SYSTEM · 2026',
@@ -2931,21 +3016,49 @@
     }
   };
 
+  function selectGalleryItem(projectKey, idx) {
+    const p = PROJECT_DATA[projectKey];
+    if (!p || !p.gallery || !p.gallery[idx]) return;
+    const item = p.gallery[idx];
+    const frame = document.getElementById('modal-img-frame');
+    const img = document.getElementById('modal-main-img');
+    if (frame && img) {
+      img.src = item.src;
+      img.alt = item.alt || p.title;
+      img.style.objectPosition = item.pos || 'center center';
+      frame.classList.toggle('contain-mode', Boolean(item.contain));
+    }
+    document.querySelectorAll('.gallery-tab').forEach((btn, i) => {
+      btn.classList.toggle('active', i === idx);
+    });
+  }
+
   function openProject(key) {
     const p = PROJECT_DATA[key];
     if (!p) return;
     document.getElementById('modal-tag').textContent = p.tag;
-    const imgHtml = p.image
-      ? `<div class="modal-img-frame"><img src="${p.image}" alt="${p.title}"></div>`
+    const activeItem = (p.gallery && p.gallery[0]) || (p.image ? { src: p.image, alt: p.title } : null);
+    const imgHtml = activeItem
+      ? `<div class="modal-img-frame ${activeItem.contain ? 'contain-mode' : ''}" id="modal-img-frame"><img id="modal-main-img" src="${activeItem.src}" alt="${activeItem.alt || p.title}" style="object-position:${activeItem.pos || 'center center'}"></div>`
       : '';
+    const galleryHtml = p.gallery
+      ? `<div class="modal-gallery-bar">${p.gallery.map((g, i) => `<button type="button" class="gallery-tab ${i === 0 ? 'active' : ''}" onclick="selectGalleryItem('${key}', ${i})">${g.label}</button>`).join('')}</div>`
+      : '';
+    const summaryHtml = p.summary ? `<p class="modal-lead">${p.summary}</p>` : '';
     const bulletsHtml = p.bullets.map(b => `<li>${b}</li>`).join('');
+    const evalHtml = p.evalMetrics
+      ? `<div class="modal-subhead">${p.evalTitle}</div><div class="eval-grid">${p.evalMetrics.map(m => `<div class="eval-cell"><div class="eval-k">${m.k}</div><div class="eval-v">${m.v}</div></div>`).join('')}</div>`
+      : '';
     const specsHtml = p.specs.map(s => `<div class="spec-box"><div class="spec-k">${s.k}</div><div class="spec-v">${s.v}</div></div>`).join('');
     const tagsHtml = p.tags.map(t => `<span class="tag-pill">${t}</span>`).join('');
 
     document.getElementById('modal-content').innerHTML = `
       ${imgHtml}
+      ${galleryHtml}
       <h3 class="modal-title" id="modal-title">${p.title}</h3>
+      ${summaryHtml}
       <ul class="modal-bullets">${bulletsHtml}</ul>
+      ${evalHtml}
       <div class="modal-specs">${specsHtml}</div>
       <div class="card-tags">${tagsHtml}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
